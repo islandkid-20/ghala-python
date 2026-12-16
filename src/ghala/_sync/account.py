@@ -1,0 +1,80 @@
+# Generated from ghala/_async by scripts/generate_sync.py. Do not edit.
+from __future__ import annotations
+
+from datetime import datetime
+
+from .._core import Request, Timeout, path_segment
+from ..types import (
+    Channel,
+    LedgerEntry,
+    LedgerKind,
+    Sender,
+    SenderID,
+    SenderIDDetail,
+    WalletSummary,
+)
+from .pagination import Page
+from .transport import Transport
+
+
+class Senders:
+    """Everything the workspace may send from, on every channel."""
+
+    __slots__ = ("_transport",)
+
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def list(
+        self, *, channel: Channel | None = None, timeout: Timeout | None = None
+    ) -> Page[Sender]:
+        request = Request("GET", "/v1/senders", params={"channel": channel}, timeout=timeout)
+        return Page.fetch(self._transport, request, Sender)
+
+
+class SenderIDs:
+    """The names your SMS come from."""
+
+    __slots__ = ("_transport",)
+
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def list(self, *, timeout: Timeout | None = None) -> Page[SenderID]:
+        request = Request("GET", "/v1/sender-ids", timeout=timeout)
+        return Page.fetch(self._transport, request, SenderID)
+
+    def get(self, sender_id: str, *, timeout: Timeout | None = None) -> SenderIDDetail:
+        """One sender ID by its ``id``, with documents, notices and replies."""
+        path = f"/v1/sender-ids/{path_segment(sender_id)}"
+        body = self._transport.request(Request("GET", path, timeout=timeout))
+        return SenderIDDetail.from_dict(body)
+
+
+class Wallet:
+    """The prepaid balance every channel draws from."""
+
+    __slots__ = ("_transport",)
+
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def get(self, *, timeout: Timeout | None = None) -> WalletSummary:
+        """The balance and what it buys."""
+        body = self._transport.request(Request("GET", "/v1/wallet", timeout=timeout))
+        return WalletSummary.from_dict(body)
+
+    def ledger(
+        self,
+        *,
+        kind: LedgerKind | None = None,
+        since: datetime | None = None,
+        until: datetime | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+        timeout: Timeout | None = None,
+    ) -> Page[LedgerEntry]:
+        """Every movement, newest first."""
+        params = {"kind": kind, "since": since, "until": until, "limit": limit, "cursor": cursor}
+        request = Request("GET", "/v1/wallet/ledger", params=params, timeout=timeout)
+        return Page.fetch(self._transport, request, LedgerEntry)

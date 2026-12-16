@@ -1,0 +1,16 @@
+title = "ghala-python"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "ghala-api-key"
+description = "Ghala API key"
+regex = '''\b(?:ghala|gsms)_(?:live|test)_[a-z0-9]{16}_[A-Za-z0-9_-]{43}'''
+keywords = ["ghala_", "gsms_"]
+
+[[rules]]
+id = "ghala-webhook-secret"
+description = "Ghala webhook signing secret"
+regex = '''\bwhsec_[A-Za-z0-9+/=_-]{24,}'''
+keywords = ["whsec_"]
