@@ -6,7 +6,7 @@ For anything larger than a small fix, open an issue first so we can agree on the
 
 ## Set up
 
-You need Python 3.10 or newer and git.
+You need Python 3.11 or newer and git. The SDK also runs on Python 3.10, which CI tests, but the commit hooks do not.
 
 ```bash
 git clone https://github.com/YOUR-USERNAME/ghala-python.git

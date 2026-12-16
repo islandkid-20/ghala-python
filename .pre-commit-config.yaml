@@ -16,10 +16,10 @@ repos:
         pass_filenames: false
       - id: package-audit
         name: malicious or vulnerable packages
-        entry: pip-audit -s osv --disable-pip --require-hashes -r requirements-dev.txt
+        entry: python scripts/audit_lock.py
         language: python
         additional_dependencies: [pip-audit==2.10.1]
-        files: ^(requirements-dev\.txt|pyproject\.toml)$
+        files: ^(requirements-dev\.txt|pyproject\.toml|scripts/audit_lock\.py)$
         pass_filenames: false
   - repo: https://github.com/gitleaks/gitleaks
     rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1

@@ -11,10 +11,8 @@ This is an independent project, not an official Ghala package.
 
 ## Install
 
-Not on PyPI yet. Install from GitHub:
-
 ```bash
-pip install git+https://github.com/islandkid-20/ghala-python.git
+pip install ghala-python
 ```
 
 ## Send an SMS
