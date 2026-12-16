@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove API keys, phone numbers and message text first. Report security problems from the Security tab instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Smallest code that shows it
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Full error
+      description: Include the `code` and `request_id` when there are any.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: ghala-python 0.1.0, Python 3.13, httpx 0.29.0, macOS
+    validations:
+      required: true

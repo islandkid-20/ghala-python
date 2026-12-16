@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an endpoint or an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could the SDK help?
+      description: Link the Ghala docs page if this is about an endpoint.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this

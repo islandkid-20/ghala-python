@@ -45,6 +45,9 @@ dev = [
 ]
 
 [project.urls]
+Repository = "https://github.com/islandkid-20/ghala-python"
+Issues = "https://github.com/islandkid-20/ghala-python/issues"
+Changelog = "https://github.com/islandkid-20/ghala-python/blob/main/CHANGELOG.md"
 "API documentation" = "https://docs.ghala.io"
 
 [tool.hatch.version]

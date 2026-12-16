@@ -11,10 +11,10 @@ This is an independent project, not an official Ghala package.
 
 ## Install
 
-Not on PyPI yet. From a copy of this repository:
+Not on PyPI yet. Install from GitHub:
 
 ```bash
-pip install .
+pip install git+https://github.com/islandkid-20/ghala-python.git
 ```
 
 ## Send an SMS
@@ -174,19 +174,9 @@ Call anything this version does not cover, such as contacts or campaigns, with `
 client.request("GET", "/v1/contacts", params={"limit": 50})
 ```
 
-## Development
+## Contributing
 
-Edit `src/ghala/_async`; the sync client is generated from it.
-
-```bash
-pip install --require-hashes --only-binary :all: -r requirements-dev.txt
-pip install --no-deps --no-build-isolation -e .
-pre-commit install
-python scripts/generate_sync.py
-ruff format . && ruff check . && mypy && pytest --cov
-```
-
-Tests never use the network. See [SECURITY.md](SECURITY.md) for the security checks.
+Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, tests and how to add an endpoint, and [SECURITY.md](SECURITY.md) covers the security checks.
 
 ## License
 

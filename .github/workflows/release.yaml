@@ -20,6 +20,7 @@ jobs:
 
   security:
     permissions:
+      actions: read # CodeQL needs it in private repositories
       contents: read
       security-events: write
     uses: ./.github/workflows/security.yaml # zizmor: ignore[self-repository]
