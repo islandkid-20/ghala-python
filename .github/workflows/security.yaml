@@ -31,7 +31,7 @@ jobs:
       - name: Installed packages
         run: python scripts/security_scan.py --installed
       - name: Malicious or vulnerable packages we build with
-        run: pip-audit -s osv --disable-pip --require-hashes -r requirements-dev.txt
+        run: python scripts/audit_lock.py
       - name: Malicious or vulnerable packages our users get
         run: pip-audit -s osv .
       - name: Every pre-commit hook

@@ -36,8 +36,9 @@ dev = [
     "editables>=0.5",
     "hatchling>=1.27",
     "mypy>=1.13",
-    "pip-audit>=2.9",
-    "pre-commit>=4",
+    # These need filelock, whose security fixes require Python 3.11.
+    "pip-audit>=2.9; python_version >= '3.11'",
+    "pre-commit>=4; python_version >= '3.11'",
     "pytest>=8.3",
     "pytest-cov>=6",
     "ruff>=0.8",
