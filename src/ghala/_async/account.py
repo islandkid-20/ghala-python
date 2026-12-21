@@ -10,6 +10,7 @@ from ..types import (
     Sender,
     SenderID,
     SenderIDDetail,
+    Spending,
     WalletSummary,
 )
 from .pagination import AsyncPage
@@ -77,3 +78,15 @@ class AsyncWallet:
         params = {"kind": kind, "since": since, "until": until, "limit": limit, "cursor": cursor}
         request = Request("GET", "/v1/wallet/ledger", params=params, timeout=timeout)
         return await AsyncPage.fetch(self._transport, request, LedgerEntry)
+
+    async def spending(
+        self,
+        *,
+        since: datetime | None = None,
+        until: datetime | None = None,
+        timeout: Timeout | None = None,
+    ) -> Spending:
+        """Spend per channel and top-ups. Defaults to this month; at most a year."""
+        params = {"since": since, "until": until}
+        request = Request("GET", "/v1/wallet/spending", params=params, timeout=timeout)
+        return Spending.from_dict(await self._transport.request(request))

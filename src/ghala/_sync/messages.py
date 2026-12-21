@@ -10,6 +10,8 @@ from ..types import (
     Card,
     Channel,
     ChannelSendResult,
+    HeldMessage,
+    HeldStatus,
     MediaType,
     Message,
     MessageStatus,
@@ -219,6 +221,23 @@ class Messages:
         """The WhatsApp templates a send may name."""
         request = Request("GET", "/v1/messages/templates", timeout=timeout)
         return Page.fetch(self._transport, request, Template)
+
+    def held(
+        self,
+        *,
+        status: HeldStatus | None = None,
+        campaign_id: str | None = None,
+        limit: int | None = None,
+        timeout: Timeout | None = None,
+    ) -> Page[HeldMessage]:
+        """SMS held for review by Ghala, newest first, with the reasons.
+
+        A held message is sent and charged only once approved; a rejected one
+        never is. ``status`` defaults to the ones still held; ``"ALL"`` lists every one.
+        """
+        params = {"status": status, "campaign_id": campaign_id, "limit": limit}
+        request = Request("GET", "/v1/messages/held", params=params, timeout=timeout)
+        return Page.fetch(self._transport, request, HeldMessage)
 
     def _send_instagram(
         self,

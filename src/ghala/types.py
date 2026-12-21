@@ -20,6 +20,19 @@ OTPStatus = Literal["pending", "verified", "expired", "locked", "cancelled"]
 Language = Literal["en", "sw"]
 MediaType = Literal["image", "video", "audio", "file"]
 LedgerKind = Literal["topup", "reserve", "release", "charge"]
+SuppressionReason = Literal["opt_out", "manual"]
+OptInSource = Literal["api", "form"]
+HeldStatus = Literal["HELD", "SENT", "FAILED", "REJECTED", "ALL"]
+Period = Literal[
+    "today",
+    "last_7_days",
+    "last_30_days",
+    "last_90_days",
+    "this_month",
+    "last_month",
+    "this_year",
+    "all_time",
+]
 
 
 class MessageStatus(str, Enum):
@@ -360,6 +373,296 @@ class EventMessage(Model):
     failure_reason: str | None
     read_at: datetime | None
     test: bool
+
+
+class _ImportRowBase(TypedDict):
+    phone: str
+
+
+class ImportRow(_ImportRowBase, total=False):
+    """One contact for ``contacts.import_many``."""
+
+    name: str
+    email: str
+    attributes: dict[str, str]
+    group_ids: list[str]
+
+
+class GroupRules(TypedDict, total=False):
+    """Who belongs to a described group. Every rule given must match."""
+
+    attributes: dict[str, list[str]]
+    channels: list[str]
+    opt_in_sources: list[str]
+    added_within_days: int
+    active_within_days: int
+    inactive_for_days: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ContactIdentity(Model):
+    """An address the contact is reachable at on one channel."""
+
+    id: str
+    channel: str
+    address: str = field(repr=False)
+    display: str | None
+    created_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Contact(Model):
+    id: str
+    phone: str = field(repr=False)
+    name: str | None = field(repr=False)
+    email: str | None = field(repr=False)
+    attributes: dict[str, Any] = field(repr=False)
+    suppression: str | None
+    """``opt_out`` or ``manual`` when the number may not be messaged."""
+    identities: tuple[ContactIdentity, ...] = field(repr=False)
+    opted_in_at: datetime | None
+    opt_in_source: str | None
+    created_at: datetime | None
+    updated_at: datetime | None
+
+    @property
+    def is_suppressed(self) -> bool:
+        return self.suppression is not None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ImportFailure(Model):
+    line: int
+    phone: str | None = field(repr=False)
+    code: str
+    error: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ImportResult(Model):
+    """Each row is imported or refused on its own; refusals are in ``failures``."""
+
+    created: int
+    updated: int
+    added_to_group: int
+    failed: int
+    failures: tuple[ImportFailure, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ContactLabel(Model):
+    """An attribute name and value in use, with how many contacts carry it."""
+
+    key: str
+    value: str
+    contacts: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Rules(Model):
+    attributes: dict[str, Any] | None
+    channels: tuple[str, ...]
+    opt_in_sources: tuple[str, ...]
+    added_within_days: int | None
+    active_within_days: int | None
+    inactive_for_days: int | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Group(Model):
+    """A hand-picked group of contacts, or a described one (``rules`` set)."""
+
+    id: str
+    name: str
+    description: str | None
+    rules: Rules | None
+    contact_count: int
+    created_at: datetime | None
+
+    @property
+    def is_described(self) -> bool:
+        """Whether membership follows ``rules`` rather than being hand-picked."""
+        return self.rules is not None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MembersAdded(Model):
+    added: int
+    invalid: tuple[str, ...]
+    """Phone numbers that matched no contact."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Suppression(Model):
+    phone: str = field(repr=False)
+    reason: str
+    source: str
+    created_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Suppressed(Model):
+    phone: str = field(repr=False)
+    suppressed: bool
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HeldMessage(Model):
+    """An SMS held for review. Sent and charged only once approved."""
+
+    id: str
+    kind: str
+    campaign_id: str | None
+    sender_id: str
+    body: str = field(repr=False)
+    recipient_count: int
+    status: str
+    reasons: tuple[str, ...]
+    refused: bool
+    decided_at: datetime | None
+    created_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Spending(Model):
+    """Spend per channel and top-ups over a window, in minor units."""
+
+    since: datetime | None
+    until: datetime | None
+    spent_minor: int
+    by_channel: dict[str, int]
+    topped_up_minor: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RepeatedFailure(Model):
+    code: int
+    sends: int
+    since: datetime | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Overview(Model):
+    """The dashboard header numbers."""
+
+    messages_total: int
+    messages_today: int
+    delivered: int
+    failed: int
+    contacts: int
+    active_campaigns: int
+    spend_minor: int
+    repeated_failure: RepeatedFailure | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AnalyticsRange(Model):
+    period: str
+    from_: str = field(metadata={"key": "from"})
+    to: str
+    previous_from: str | None
+    previous_to: str | None
+    granularity: str
+    tz: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ActivityTotals(Model):
+    messages: int
+    delivered: int
+    failed: int
+    parts: int
+    spend_minor: int
+    new_contacts: int
+    sandbox_sends: int | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ActivityBucket(ActivityTotals):
+    bucket: str
+    """The first day of the bucket, as ``YYYY-MM-DD``."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ActivityDeltas(Model):
+    """Percent change against the window before; None when it had nothing."""
+
+    messages_pct: float | None
+    delivered_pct: float | None
+    failed_pct: float | None
+    spend_pct: float | None
+    new_contacts_pct: float | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Activity(Model):
+    """Activity over a period. Days are counted in East Africa Time."""
+
+    range: AnalyticsRange
+    totals: ActivityTotals
+    previous: ActivityTotals | None
+    deltas: ActivityDeltas
+    series: tuple[ActivityBucket, ...]
+    breakdowns: dict[str, Any]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UsageLine(Model):
+    kind: str
+    direction: str
+    billable: bool | None
+    messages: int
+    external: int
+    units: int
+    charged_minor: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NumberUsage(Model):
+    number: str
+    totals: tuple[UsageLine, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Usage(Model):
+    """Metered messages per number. Test sends are left out."""
+
+    from_: datetime | None = field(metadata={"key": "from"})
+    to: datetime | None
+    number: str | None
+    totals: tuple[UsageLine, ...]
+    numbers: tuple[NumberUsage, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Plan(Model):
+    id: str
+    name: str
+    cycle_days: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CycleLine(Model):
+    key: str
+    used: int | None
+    allowance: int | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NumberCycle(Model):
+    number: str
+    lines: tuple[CycleLine, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UsageCycle(Model):
+    """This cycle's usage against the plan's allowances. Counted, never enforced."""
+
+    plan: Plan | None
+    start: datetime | None
+    end: datetime | None
+    lines: tuple[CycleLine, ...]
+    numbers: tuple[NumberCycle, ...]
 
 
 def parse_send_result(data: Any) -> SendResult | ChannelSendResult:
