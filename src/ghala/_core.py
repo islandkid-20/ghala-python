@@ -12,7 +12,7 @@ import random
 import uuid
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import quote, urlsplit
@@ -79,11 +79,16 @@ class Request:
     json: Any = None
     idempotency_key: str | None = None
     timeout: Timeout | None = None
+    # Ghala documents the endpoint as idempotent: a repeat changes nothing more.
+    idempotent: bool = False
+    # A non-JSON body, such as a CSV file, sent as-is with this content type.
+    content: bytes | None = None
+    content_type: str | None = None
 
     @property
     def repeatable(self) -> bool:
         """Whether repeating it cannot have a second effect."""
-        return self.method == "GET" or self.idempotency_key is not None
+        return self.method == "GET" or self.idempotent or self.idempotency_key is not None
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,6 +141,9 @@ def request_arguments(config: Config, request: Request) -> dict[str, Any]:
         arguments["params"] = clean(request.params)
     if request.json is not None:
         arguments["json"] = request.json
+    if request.content is not None:
+        headers["Content-Type"] = request.content_type or "application/octet-stream"
+        arguments["content"] = request.content
     return arguments
 
 
@@ -258,12 +266,16 @@ def path_segment(value: str) -> str:
 
 
 def clean(values: Mapping[str, Any]) -> dict[str, Any]:
-    """Drop unset values and format datetimes."""
-    return {
-        key: timestamp(value) if isinstance(value, datetime) else value
-        for key, value in values.items()
-        if value is not None
-    }
+    """Drop unset values and format datetimes and dates (query strings and JSON)."""
+    return {key: _query_value(value) for key, value in values.items() if value is not None}
+
+
+def _query_value(value: Any) -> Any:
+    if isinstance(value, datetime):
+        return timestamp(value)
+    if isinstance(value, date):
+        return value.isoformat()
+    return value
 
 
 def timestamp(value: datetime) -> str:

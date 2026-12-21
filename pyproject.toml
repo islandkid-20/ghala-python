@@ -4,14 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ghala-python"
-dynamic = ["version"]
-description = "Python SDK for the Ghala messaging API: SMS, WhatsApp, Instagram and one-time codes"
-readme = "README.md"
+dynamic = ["version", "readme"]
+description = "Python SDK for the Ghala messaging API: SMS, WhatsApp, Instagram, one-time codes, contacts and analytics"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "James Mashaka" }]
-keywords = ["ghala", "sms", "whatsapp", "instagram", "otp", "messaging", "tanzania", "sdk"]
+keywords = ["ghala", "sms", "whatsapp", "instagram", "otp", "messaging", "contacts", "tanzania", "sdk"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Framework :: AsyncIO",
@@ -54,11 +53,14 @@ Changelog = "https://github.com/islandkid-20/ghala-python/blob/main/CHANGELOG.md
 [tool.hatch.version]
 path = "src/ghala/_version.py"
 
+# hatch_build.py: the PyPI description is README.md followed by CHANGELOG.md.
+[tool.hatch.metadata.hooks.custom]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/ghala"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src", "tests", "README.md", "CHANGELOG.md", "LICENSE", "hatch_build.py"]
 
 [tool.ruff]
 line-length = 100
