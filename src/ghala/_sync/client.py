@@ -16,6 +16,8 @@ from .._core import (
     new_idempotency_key,
 )
 from .account import SenderIDs, Senders, Wallet
+from .analytics import Analytics
+from .contacts import Contacts, Groups, Suppressions
 from .messages import Messages
 from .otp import OTP
 from .transport import Transport
@@ -47,6 +49,10 @@ class Ghala:
         self.senders = Senders(self._transport)
         self.sender_ids = SenderIDs(self._transport)
         self.wallet = Wallet(self._transport)
+        self.contacts = Contacts(self._transport)
+        self.groups = Groups(self._transport)
+        self.suppressions = Suppressions(self._transport)
+        self.analytics = Analytics(self._transport)
 
     @property
     def is_test(self) -> bool:

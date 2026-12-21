@@ -15,6 +15,8 @@ from .._core import (
     new_idempotency_key,
 )
 from .account import AsyncSenderIDs, AsyncSenders, AsyncWallet
+from .analytics import AsyncAnalytics
+from .contacts import AsyncContacts, AsyncGroups, AsyncSuppressions
 from .messages import AsyncMessages
 from .otp import AsyncOTP
 from .transport import AsyncTransport
@@ -46,6 +48,10 @@ class AsyncGhala:
         self.senders = AsyncSenders(self._transport)
         self.sender_ids = AsyncSenderIDs(self._transport)
         self.wallet = AsyncWallet(self._transport)
+        self.contacts = AsyncContacts(self._transport)
+        self.groups = AsyncGroups(self._transport)
+        self.suppressions = AsyncSuppressions(self._transport)
+        self.analytics = AsyncAnalytics(self._transport)
 
     @property
     def is_test(self) -> bool:

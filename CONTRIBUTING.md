@@ -49,7 +49,8 @@ You do not need a Ghala account: the tests use fake answers and never touch the 
 
 Take names and types from Ghala's [OpenAPI description](https://docs.ghala.io/openapi.yaml), and link the page you used in the pull request. Then keep to these rules:
 
-- **Never send twice.** Pass an idempotency key only when Ghala documents one for that endpoint. Without a key, a `POST` is not repeated once it may have arrived.
+- **Never send twice.** Pass an idempotency key only when Ghala documents one for that endpoint. Without a key, a write is not repeated once it may have arrived, unless Ghala documents the endpoint as idempotent: then mark the request `idempotent=True`.
+- **Record the change** under the next version in `CHANGELOG.md`. It is shown on the PyPI page, so write it for the people using the package.
 - **Never fail on a response's shape.** The message may already be sent and charged. Mark a field that can be missing as `| None`.
 - **Keep private data out.** Use `repr=False` for message text, and never log keys, codes, phone numbers or bodies.
 - **Document the scope** the method needs in the README table.
